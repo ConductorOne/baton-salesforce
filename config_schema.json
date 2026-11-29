@@ -118,7 +118,7 @@
     {
       "name": "security-token",
       "displayName": "Security Token",
-      "description": "Salesforce security token (optional if trusted IP is configured)",
+      "description": "Salesforce security token. Required for a ConductorOne-hosted connector; optional only when self-hosting from an IP range the org trusts.",
       "isSecret": true,
       "stringField": {}
     },

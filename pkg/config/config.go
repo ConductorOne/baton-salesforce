@@ -46,7 +46,7 @@ var (
 	SecurityTokenField = field.StringField(
 		"security-token",
 		field.WithDisplayName("Security Token"),
-		field.WithDescription("Salesforce security token (optional if trusted IP is configured)"),
+		field.WithDescription("Salesforce security token. Required for a ConductorOne-hosted connector; optional only when self-hosting from an IP range the org trusts."),
 		field.WithIsSecret(true),
 	)
 	SyncConnectedApps = field.BoolField(

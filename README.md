@@ -113,7 +113,7 @@ Flags:
       --salesforce-password string                                   Salesforce account password ($BATON_SALESFORCE_PASSWORD)
       --salesforce-private-key string                                PEM private key for JWT Bearer flow ($BATON_SALESFORCE_PRIVATE_KEY)
       --salesforce-username string                                   Salesforce account username ($BATON_SALESFORCE_USERNAME)
-      --security-token string                                        Salesforce security token (optional if trusted IP is configured) ($BATON_SECURITY_TOKEN)
+      --security-token string                                        Salesforce security token. Required for a ConductorOne-hosted connector; optional only when self-hosting from an IP range the org trusts. ($BATON_SECURITY_TOKEN)
       --skip-entitlements-and-grants                                 This must be set to skip syncing of entitlements and grants ($BATON_SKIP_ENTITLEMENTS_AND_GRANTS)
       --skip-full-sync                                               This must be set to skip a full sync ($BATON_SKIP_FULL_SYNC)
       --sync-connected-apps                                          Optionally sync access to connected apps ($BATON_SYNC_CONNECTED_APPS)

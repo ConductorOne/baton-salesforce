@@ -32,7 +32,7 @@ Learn more about which Salesforce editions support API access in the [Salesforce
 | Territories**   | <Icon icon="square-check" iconType="solid"  color="#c937ae"/>    | <Icon icon="square-check" iconType="solid"  color="#c937ae"/>  |
 | Agents***       | <Icon icon="square-check" iconType="solid"  color="#c937ae"/>    |     |
 
-The Salesforce connector supports [automatic account provisioning](/product/admin/account-provisioning).
+The Salesforce connector supports [automatic account provisioning and deprovisioning](/product/admin/account-provisioning).
 
 This connector deprovisions accounts by deactivating them. Salesforce does not permit deleting a user record, so C1 sets the account inactive and the record stays in your Salesforce org.
 
@@ -283,7 +283,7 @@ Select your method of authenticating to Salesforce: **OAuth**, **JWT Bearer**, *
 
       10. You will then be redirected back to the Salesforce setup page in C1, where you'll see an authorization message.
 
-      <Note>Salesforce limits refresh token idle lifetime to 30 days, in force in production since November 4, 2026. A connector that syncs on a schedule refreshes well inside that window. If a connector sits idle for longer than 30 days, re-authorize it with **Login with OAuth**. Salesforce also ends support for Connected Apps in Summer '27 in favour of External Client Apps; that migration is handled on the C1 side and needs no change to your connector configuration.</Note>
+      <Note>Salesforce limits refresh token idle lifetime to 30 days. If a connector sits idle for longer than 30 days, re-authorize it with **Login with OAuth**. Salesforce also ends support for Connected Apps in Summer '27 in favour of External Client Apps; that migration is handled on the C1 side and needs no change to your connector configuration.</Note>
 
    If you chose **JWT Bearer**:
 

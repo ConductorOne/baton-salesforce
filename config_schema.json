@@ -118,7 +118,7 @@
     {
       "name": "security-token",
       "displayName": "Security Token",
-      "description": "Salesforce security token (optional if trusted IP is configured)",
+      "description": "Salesforce security token. Required for a C1-hosted connector; optional only when self-hosting from an IP range the org trusts.",
       "isSecret": true,
       "stringField": {}
     },
@@ -239,7 +239,7 @@
     {
       "name": "username-password-group",
       "displayName": "Username and password (deprecated)",
-      "helpText": "Use a username and password for authentication. Deprecated: Salesforce is disabling SOAP API login for new orgs.",
+      "helpText": "Use a username and password for authentication. Deprecated: Salesforce is retiring SOAP API login(). Use JWT Bearer or Client Credentials instead.",
       "fields": [
         "salesforce-username",
         "salesforce-password",

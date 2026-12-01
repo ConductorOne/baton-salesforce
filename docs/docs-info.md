@@ -7,14 +7,16 @@ While developing the connector, please fill out this form. This information is n
     - Users (standard and optionally non-standard)
     - Groups
     - Permission sets
+    - Permission set groups
     - Roles
     - Profiles
     - Connected apps
-    - Territories (requires Enterprise Territory Management 2.0 to be enabled in the Salesforce org)
+    - Territories (opt-in; requires Enterprise Territory Management 2.0 to be enabled in the Salesforce org)
+    - Agents (opt-in; requires Agentforce or Einstein Bots to be enabled in the Salesforce org)
 
 2. Can the connector provision any resources? If so, which ones? 
 
-    Yes, Accounts, Groups, Roles, Permission sets, Profiles, and Territories.
+    Yes, Accounts, Groups, Roles, Permission sets, Permission set groups, Profiles, and Territories. Accounts are deprovisioned by deactivating the user.
 
 ## Connector credentials 
 
@@ -23,7 +25,7 @@ While developing the connector, please fill out this form. This information is n
     - **Instance URL**: Your Salesforce domain (e.g., `acme.my.salesforce.com`).
     - **Salesforce Username**: The username for the Salesforce account.
     - **Salesforce Password**: The password for the Salesforce account.
-    - **Security Token (optional)**: Only required when logging in from untrusted networks or IP addresses.
+    - **Security Token**: Required for a C1-hosted connector. Optional only for a self-hosted connector running inside an IP range the org trusts.
 
 2. For each item in the list above: 
 
@@ -31,20 +33,20 @@ While developing the connector, please fill out this form. This information is n
 
         *   **Instance URL**: This is the domain of your Salesforce organization. You can find it in your browser's address bar when you are logged into Salesforce (e.g., `https://your-domain.my.salesforce.com`).
         *   **Salesforce Username & Password**: These are the standard login credentials for the Salesforce user account that will be used for the integration.
-        *   **Security Token (optional)**: Salesforce requires a security token only when logging in from untrusted networks. If the user's password is changed, Salesforce automatically sends a new security token via email.
+        *   **Security Token**: Required for a C1-hosted connector; optional only for a self-hosted connector inside a trusted IP range. If the user's password is changed, Salesforce automatically sends a new security token via email.
         *   [Salesforce Documentation: Reset Your Security Token](https://help.salesforce.com/s/articleView?id=sf.user_security_token.htm&type=5)
 
    * Does the credential need any specific scopes or permissions? If so, list them here. 
 
-        The user account for the integration needs the **"API Enabled"** permission. Additionally, to ensure it can sync all necessary data, it is recommended to use an account with the **"System Administrator"** profile or a custom profile with equivalent permissions, including:
+        The connector user needs these system permissions:
 
-        *   Read access to Users, Groups, Roles, Profiles, and Permission Sets.
-        *   If provisioning is enabled, write access to manage Users and Group memberships.
+        *   **API Enabled** and **Manage Users**.
+        *   **Customize Application**, only if syncing connected apps.
+        *   **Use Any API Auth**, only if authenticating with a username and password (required by Salesforce for SOAP API `login()` from December 1, 2026).
 
     * If applicable: Is the list of scopes or permissions different to sync (read) versus provision (read-write)? If so, list the difference here. 
 
         *   **Sync (Read-only)**: Requires read permissions for Users, Groups, Roles, Profiles, Permission Sets, Connected Apps, and Territories (if Enterprise Territory Management 2.0 is enabled).
-        *   **Provisioning (Read-write)**: In addition to the read permissions, it requires permissions to:
-        *   Create and activate user accounts.
-        *   Add and remove users from groups.
-        *   Add and remove users from territories (requires Enterprise Territory Management 2.0 to be enabled).
+        *   **Provisioning (Read-write)**: In addition to the sync permissions, it requires:
+        *   **Manage Roles**, to assign and revoke roles.
+        *   **Manage Territories**, to add and remove users from territories (only if Enterprise Territory Management 2.0 is enabled).

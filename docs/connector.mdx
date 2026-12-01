@@ -1,8 +1,8 @@
 ---
 title: Set up a Salesforce connector
 og:title: Set up a Salesforce connector - C1 docs
-og:description: Integrate your Salesforce instance with C1 to run user access reviews, enable just-in-time access requests, and easily provision and deprovision access.
-description: Integrate your Salesforce instance with C1 to run user access reviews, enable just-in-time access requests, and easily provision and deprovision access.
+og:description: C1 provides identity governance and just-in-time provisioning for Salesforce. Integrate your Salesforce instance with C1 to run user access reviews (UARs), enable just-in-time access requests, and automatically provision and deprovision access.
+description: C1 provides identity governance and just-in-time provisioning for Salesforce. Integrate your Salesforce instance with C1 to run user access reviews (UARs), enable just-in-time access requests, and automatically provision and deprovision access.
 sidebarTitle: "Salesforce"
 ---
 
@@ -38,7 +38,7 @@ This connector deprovisions accounts by deactivating them. Salesforce does not p
 
 A Salesforce user holds at most one role and one profile. Granting either one replaces the assignment the user already had, so the previous role or profile stops appearing in C1 after the next sync.
 
-**Territories are opt-in and disabled by default. Enable the Territory resource type in C1 to sync them, and enable Enterprise Territory Management 2.0 in your Salesforce org. If Enterprise Territory Management 2.0 is not enabled, the connector returns an error when attempting to sync territories. Only territories belonging to your org's Active territory model sync, and territory role entitlements come from the active `RoleInTerritory2` picklist values.**
+**Territories are opt-in and disabled by default. Enable the Territory resource type in C1 to sync them, and enable Enterprise Territory Management 2.0 in your Salesforce org. If Enterprise Territory Management 2.0 is not enabled, the connector returns an error when attempting to sync territories. Only territories in your org's Active territory model sync, and each active territory role in Salesforce appears as an entitlement on every territory.**
 
 ***Agents (Agentforce agents and Einstein Bots, backed by the `BotDefinition` object) are opt-in and disabled by default. Enable the Agent resource type in C1 to sync them. Agentforce or Einstein Bots must be enabled in your Salesforce org; otherwise the connector skips agents cleanly.**
 
@@ -77,7 +77,7 @@ Connector actions are custom capabilities that extend C1 automations with app-sp
 Configuring the connector requires you to pass in credentials generated in Salesforce. Gather these credentials before you move on. 
 
 <Warning>
-The connector user must have the **API Enabled** and **Manage Users** system permissions. If syncing connected apps, also add **Customize Application**. If using provisioning, also add **Manage Roles**. If you authenticate with a username and password, also add **Use Any API Auth**.
+The connector user must have the **API Enabled** and **Manage Users** system permissions. If syncing connected apps, also add **Customize Application**. If using provisioning, also add **Manage Roles**, and **Manage Territories** if you provision territories. If you authenticate with a username and password, also add **Use Any API Auth**.
 </Warning>
 
 ### Enable API access and permissions for your Salesforce user
@@ -98,7 +98,7 @@ Click **New** to create a permission set (for example, "C1 Connector Access").
 In the permission set, click **System Permissions**, then click **Edit**.
 </Step>
 <Step>
-Enable **API Enabled** and **Manage Users**. If syncing connected apps, also enable **Customize Application**. If using provisioning, also enable **Manage Roles**. If you authenticate with a username and password, also enable **Use Any API Auth**.
+Enable **API Enabled** and **Manage Users**. If syncing connected apps, also enable **Customize Application**. If using provisioning, also enable **Manage Roles**, and **Manage Territories** if you provision territories. If you authenticate with a username and password, also enable **Use Any API Auth**.
 </Step>
 <Step>
 Click **Save**.
@@ -283,7 +283,7 @@ Select your method of authenticating to Salesforce: **OAuth**, **JWT Bearer**, *
 
       10. You will then be redirected back to the Salesforce setup page in C1, where you'll see an authorization message.
 
-      <Note>Salesforce limits refresh token idle lifetime to 30 days. If a connector sits idle for longer than 30 days, re-authorize it with **Login with OAuth**. Salesforce also ends support for Connected Apps in Summer '27 in favour of External Client Apps; that migration is handled on the C1 side and needs no change to your connector configuration.</Note>
+      <Note>Salesforce limits refresh token idle lifetime to 30 days. If a connector sits idle for longer than 30 days, re-authorize it with **Login with OAuth**.</Note>
 
    If you chose **JWT Bearer**:
 
@@ -315,11 +315,11 @@ Select your method of authenticating to Salesforce: **OAuth**, **JWT Bearer**, *
 
    If you chose **Username and password (deprecated)**:
 
-      <Warning>Username and password authentication is deprecated. It uses the Salesforce SOAP API `login()` call rather than an OAuth flow, so it is governed by Salesforce's SOAP login changes and not by the OAuth 2.0 username-password retirement: from **December 1, 2026** the connector user needs the **Use Any API Auth** system permission, which you can test ahead of time from **Setup** > **Release Updates**, and `login()` retires in **Summer '27** across API versions 31.0 through 64.0. Salesforce also lets an org disable `login()` ahead of that date, through **Enable SOAP API login()** under **Setup** > **User Interface** and through the retirement's test run under **Setup** > **Release Updates**. Use JWT Bearer or Client Credentials instead; Salesforce directs customers to external client apps, which is what those two methods use.</Warning>
+      <Warning>Username and password authentication is deprecated. From **December 1, 2026**, the connector user needs the **Use Any API Auth** system permission. Salesforce is retiring the SOAP API `login()` call this method uses, and an org can turn it off with **Enable SOAP API login()** under **Setup** > **User Interface** or the retirement's test run under **Setup** > **Release Updates**. Use JWT Bearer or Client Credentials instead.</Warning>
 
       1. Enter your Salesforce username and password in the top two fields. 
 
-      2. Enter your Salesforce security token in the **Security token** field. A C1-hosted connector always needs this token, because it connects from C1's network rather than from yours. The token is optional only for a self-hosted connector running inside a trusted IP range you have configured in Salesforce. The token is part of every login, so re-enter it here whenever the connector account's password changes. To obtain it, refer to [Reset Your Security Token](https://help.salesforce.com/s/articleView?id=xcloud.user_security_token.htm&type=5) in the Salesforce documentation. 
+      2. Enter your Salesforce security token in the **Security token** field. A C1-hosted connector always needs it; a self-hosted connector needs it unless it runs inside a trusted IP range configured in Salesforce. Re-enter the token whenever the connector account's password changes. To obtain it, refer to [Reset Your Security Token](https://help.salesforce.com/s/articleView?id=xcloud.user_security_token.htm&type=5) in the Salesforce documentation.
 
       3. In the **Domain** field, enter your Salesforce domain.
       
@@ -423,19 +423,19 @@ stringData:
   # BATON_SALESFORCE_CLIENT_SECRET: <Consumer Secret from your External Client App>
 
   # Optional: include if you want C1 to provision access using this connector
-  BATON_PROVISIONING: true
+  BATON_PROVISIONING: "true"
 
   # Optional: include if you want to sync access to connected apps
-  BATON_SYNC_CONNECTED_APPS: true
+  BATON_SYNC_CONNECTED_APPS: "true"
 
   # Optional: include if you DO NOT want to sync deactivated users (default = true)
-  BATON_SYNC_DEACTIVATED_USERS: false
+  BATON_SYNC_DEACTIVATED_USERS: "false"
 
   # Optional: include if you want to sync accounts that use non-standard licenses
-  BATON_SYNC_NON_STANDARD_USERS: true
+  BATON_SYNC_NON_STANDARD_USERS: "true"
 
   # Optional: include to use Salesforce usernames as the email addresses for your organization's accounts
-  BATON_USER_USERNAME_FOR_EMAIL: true
+  BATON_USER_USERNAME_FOR_EMAIL: "true"
 
   # Optional: include to provide info on how to manage least privileged profile changes 
   BATON_LICENSE_TO_LEAST_PRIVILEGED_PROFILE_MAPPING: <[map]>
@@ -505,13 +505,13 @@ If you see this message, follow the instructions to [Enable API access and permi
 
 ### When I log in with a username and password, I see an "Invalid username, password, security token" error
 
-Salesforce returns the same message for three different causes, and it names the credential in all three:
+Salesforce returns this message for several causes, not only a wrong credential:
 
 ```bash
 INVALID_LOGIN: Invalid username, password, security token; or user locked out
 ```
 
-The credential is often not the problem. Check **Setup** > **Login History** for the failed attempt, which names the real cause:
+Check **Setup** > **Login History** for the failed attempt. Its status names the cause:
 
 | Login History status | What to do |
 | :--- | :--- |
@@ -536,7 +536,7 @@ Create a Permission Set with the following system permissions and assign it to t
 | API Enabled | Access Salesforce APIs |
 | Manage Users | Read users and setup objects, and add and remove users from public groups |
 | Customize Application | Required only if syncing connected apps |
-| Use Any API Auth | Required only if authenticating with a username and password. Allows authentication via SOAP API `login()` when SOAP login access is restricted by the org |
+| Use Any API Auth | Required only if authenticating with a username and password. Salesforce requires it for SOAP API `login()` from December 1, 2026 |
 
 **Additional permissions required for provisioning:**
 

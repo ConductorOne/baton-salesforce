@@ -46,7 +46,7 @@ var (
 	SecurityTokenField = field.StringField(
 		"security-token",
 		field.WithDisplayName("Security Token"),
-		field.WithDescription("Salesforce security token. Required for a ConductorOne-hosted connector; optional only when self-hosting from an IP range the org trusts."),
+		field.WithDescription("Salesforce security token. Required for a C1-hosted connector; optional only when self-hosting from an IP range the org trusts."),
 		field.WithIsSecret(true),
 	)
 	SyncConnectedApps = field.BoolField(
@@ -132,7 +132,7 @@ var (
 			{
 				Name:        SalesforceUsernamePasswordGroup,
 				DisplayName: "Username and password (deprecated)",
-				HelpText:    "Use a username and password for authentication. Deprecated: Salesforce is disabling SOAP API login for new orgs.",
+				HelpText:    "Use a username and password for authentication. Deprecated: Salesforce is retiring SOAP API login(). Use JWT Bearer or Client Credentials instead.",
 				Fields: []field.SchemaField{
 					UsernameField,
 					PasswordField,

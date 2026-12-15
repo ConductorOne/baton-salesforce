@@ -126,7 +126,7 @@ func (c *SalesforceClient) Initialize(ctx context.Context) error {
 		logger.Debug("Salesforce client using token source")
 		token, err := c.TokenSource.Token()
 		if err != nil {
-			return tokenExchangeError("OAuth", err)
+			return fmt.Errorf("baton-salesforce: failed to get token: %w", err)
 		}
 		instanceURL := c.baseUrl
 		if v, ok := token.Extra("instance_url").(string); ok && v != "" {
@@ -147,39 +147,17 @@ func (c *SalesforceClient) Initialize(ctx context.Context) error {
 		)
 		if err != nil {
 			logger.Error("could not login", zap.Error(err))
-			return loginPasswordError(err)
+			var sfErr simpleforce.SalesforceError
+			if errors.As(err, &sfErr) && strings.HasSuffix(sfErr.ErrorCode, "INVALID_LOGIN") {
+				return status.Errorf(codes.Unauthenticated, "baton-salesforce: login failed: %s", sfErr.ErrorMessage)
+			}
+			return err
 		}
 	}
 	c.client = simpleClient
 	c.salesforceTransport = &interceptedTransport
 	c.initialized = true
 	return nil
-}
-
-// credentialFaultCodes are Salesforce SOAP login fault codes that mean the
-// supplied credentials were rejected. Salesforce returns these with HTTP 500,
-// so they are matched on the fault code rather than the HTTP status.
-var credentialFaultCodes = []string{
-	"INVALID_LOGIN",
-	"LOGIN_MUST_USE_SECURITY_TOKEN",
-	"PASSWORD_EXPIRED",
-}
-
-// loginPasswordError maps credential faults from LoginPassword to
-// codes.Unauthenticated so they are reported as a customer credential problem
-// instead of Unknown. Other errors are returned unchanged.
-func loginPasswordError(err error) error {
-	var sfErr simpleforce.SalesforceError
-	if !errors.As(err, &sfErr) {
-		return err
-	}
-	for _, code := range credentialFaultCodes {
-		// Fault codes are namespaced, e.g. "sf:INVALID_LOGIN".
-		if sfErr.ErrorCode == code || strings.HasSuffix(sfErr.ErrorCode, ":"+code) {
-			return status.Errorf(codes.Unauthenticated, "baton-salesforce: login failed: %s", sfErr.ErrorMessage)
-		}
-	}
-	return err
 }
 
 // Ping verifies that the configured credentials are valid by calling the

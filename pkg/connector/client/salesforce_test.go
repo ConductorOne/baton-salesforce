@@ -32,8 +32,6 @@ func TestPingLoginPasswordErrorCodes(t *testing.T) {
 		want        codes.Code
 	}{
 		{"invalid login", "sf:INVALID_LOGIN", "INVALID_LOGIN: Invalid username, password, security token; or user locked out.", codes.Unauthenticated},
-		{"security token required", "sf:LOGIN_MUST_USE_SECURITY_TOKEN", "LOGIN_MUST_USE_SECURITY_TOKEN: Invalid username, password, security token; or user locked out.", codes.Unauthenticated},
-		{"password expired", "sf:PASSWORD_EXPIRED", "PASSWORD_EXPIRED: The password has expired.", codes.Unauthenticated},
 		{"other fault", "sf:UNKNOWN_EXCEPTION", "UNKNOWN_EXCEPTION: something went wrong", codes.Unknown},
 	}
 	for _, tt := range tests {
@@ -58,9 +56,4 @@ func TestPingLoginPasswordErrorCodes(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestLoginPasswordErrorPassesThroughNonSalesforceErrors(t *testing.T) {
-	orig := errors.New("dial tcp: connection refused")
-	require.Same(t, orig, loginPasswordError(orig))
 }

@@ -14,6 +14,8 @@ import (
 	"github.com/grpc-ecosystem/go-grpc-middleware/logging/zap/ctxzap"
 	"go.uber.org/zap"
 	"golang.org/x/oauth2"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 const (
@@ -145,6 +147,10 @@ func (c *SalesforceClient) Initialize(ctx context.Context) error {
 		)
 		if err != nil {
 			logger.Error("could not login", zap.Error(err))
+			var sfErr simpleforce.SalesforceError
+			if errors.As(err, &sfErr) && strings.HasSuffix(sfErr.ErrorCode, "INVALID_LOGIN") {
+				return status.Errorf(codes.Unauthenticated, "baton-salesforce: login failed: %s", sfErr.ErrorMessage)
+			}
 			return err
 		}
 	}
